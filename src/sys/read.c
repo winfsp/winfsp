@@ -270,6 +270,12 @@ static NTSTATUS FspFsvolReadCached(
             FspFileNodeRelease(FileNode, Main);
             return Result;
         }
+
+        /* raise read-ahead granularity from the PAGE_SIZE default; NTFS does the same
+           (must be called after the cache map exists: CcSetReadAheadGranularity
+           dereferences FileObject->SectionObjectPointer->SharedCacheMap without a NULL
+           check, and requires a power-of-2 multiple of PAGE_SIZE) */
+        CcSetReadAheadGranularity(FileObject, 1024 * 1024);
     }
 
     /*
